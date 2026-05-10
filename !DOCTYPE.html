@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>多模态会议纪要生成器 | 灵境智能会议室</title>
+    <!-- 引入 Google Fonts & 简单图标库 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4fc 0%, #e9eef5 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 2rem 1.5rem;
+            color: #1a2c3e;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* header 区域 */
+        .hero {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1F3B4C, #2A5F6E);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hero h1 i {
+            background: none;
+            color: #2A7F6E;
+            font-size: 2rem;
+        }
+
+        .hero p {
+            color: #4a627a;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        /* 双核卡片布局 */
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.5);
+            overflow: hidden;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .card-header {
+            padding: 1.2rem 1.8rem;
+            background: rgba(255,255,255,0.7);
+            border-bottom: 1px solid #e2edf2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #1e3e48;
+        }
+
+        .card-header i {
+            font-size: 1.4rem;
+            color: #2A7F6E;
+        }
+
+        .card-body {
+            padding: 1.5rem 1.8rem;
+        }
+
+        /* 控制组 */
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.65rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #fff;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid #cbdde5;
+            color: #1e3e48;
+        }
+
+        .btn-primary {
+            background: #1f6e6a;
+            border-color: #1f6e6a;
+            color: white;
+            box-shadow: 0 4px 8px rgba(31,110,106,0.2);
+        }
+
+        .btn-primary:hover {
+            background: #0e5955;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #fef2f0;
+            border-color: #f3bcb5;
+            color: #b13e3e;
+        }
+
+        .btn-danger:hover {
+            background: #ffe3df;
+            border-color: #da8a7a;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #bacfd9;
+        }
+
+        .btn-outline:hover {
+            background: #eef3f7;
+        }
+
+        /* 文本域 */
+        .transcript-area {
+            background: #ffffffdb;
+            border-radius: 1.5rem;
+            border: 1px solid #e0edf2;
+            margin: 1rem 0;
+        }
+
+        .transcript-area textarea {
+            width: 100%;
+            min-height: 260px;
+            padding: 1.2rem;
+            font-family: 'Inter', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            border: none;
+            background: transparent;
+            resize: vertical;
+            outline: none;
+            color: #1f2e3a;
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            background: #ecf7f3;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        /* 纪要输出 */
+        .summary-box {
+            background: #fefdf7;
+            border-radius: 1.2rem;
+            padding: 1rem 1.2rem;
+            border-left: 4px solid #2A7F6E;
+            margin-top: 1rem;
+        }
+
+        .summary-item {
+            margin-bottom: 1rem;
+        }
+
+        .summary-label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #2A7F6E;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .summary-content {
+            color: #1e3b4a;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        .api-config {
+            background: #f3f9fe;
+            border-radius: 1rem;
+            padding: 0.8rem 1rem;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .api-config input {
+            flex: 2;
+            min-width: 180px;
+            padding: 0.5rem 0.8rem;
+            border-radius: 2rem;
+            border: 1px solid #c6dee8;
+            background: white;
+            font-size: 0.8rem;
+        }
+
+        .mock-badge {
+            background: #eef2fa;
+            border-radius: 20px;
+            padding: 0.2rem 0.7rem;
+            font-size: 0.7rem;
+            color: #2c6b64;
+        }
+
+        hr {
+            margin: 0.8rem 0;
+            border-color: #e2edf2;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            font-size: 0.75rem;
+            color: #6a859c;
+        }
+
+        @media (max-width: 780px) {
+            body { padding: 1rem; }
+            .card-body { padding: 1rem; }
+        }
+        .recording-active {
+            background: #ffded5;
+            box-shadow: 0 0 0 2px #d9534f;
+        }
+        i.fa-microphone-slash, i.fa-microphone {
+            transition: 0.1s;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1><i class="fas fa-head-side-vr"></i> 多模态会议纪要生成器</h1>
+        <p>🎙️ 实时音频监控 · 上传音频文件 · AI 智能摘要 + 行动项</p>
+    </div>
+
+    <div class="dashboard">
+        <!-- 左：音频采集与上传模块 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-waveform"></i> 音频源 · 多模态采集
+                <span class="mock-badge" style="margin-left: auto;">支持实时/上传</span>
+            </div>
+            <div class="card-body">
+                <!-- 实时监控区域 -->
+                <div style="margin-bottom: 1rem;">
+                    <div class="status-badge" id="recordingStatus">
+                        <i class="fas fa-circle"></i> 待命
+                    </div>
+                    <div class="btn-group">
+                        <button id="startRecordBtn" class="btn btn-primary"><i class="fas fa-microphone"></i> 开始实时录音</button>
+                        <button id="stopRecordBtn" class="btn btn-danger" disabled><i class="fas fa-stop"></i> 停止录音</button>
+                        <button id="clearTranscriptBtn" class="btn btn-outline"><i class="fas fa-eraser"></i> 清空会议文本</button>
+                    </div>
+                    <div class="mock-badge" style="margin-bottom: 8px; display: inline-block;">
+                        <i class="fas fa-info-circle"></i> 实时识别使用浏览器 Speech API (Chrome/Edge)
+                    </div>
+                </div>
+
+                <!-- 上传音频模拟转写 (Mock) -->
+                <div style="margin-top: 15px;">
+                    <div class="status-badge"><i class="fas fa-file-audio"></i> 上传音频文件 (模拟转写)</div>
+                    <div class="btn-group">
+                        <label class="btn btn-outline" style="cursor: pointer;">
+                            <i class="fas fa-upload"></i> 选择音频文件
+                            <input type="file" id="audioUpload" accept="audio/*,video/*" style="display: none;">
+                        </label>
+                        <button id="mockTranscribeBtn" class="btn btn-outline"><i class="fas fa-magic"></i> 模拟智能转写</button>
+                        <button id="appendMockBtn" class="btn btn-outline"><i class="fas fa-plus-circle"></i> 追加示例文本</button>
+                    </div>
+                    <div class="mock-badge" style="margin-top: 6px;">
+                        ⚡ 演示说明: 上传任意音频后点击“模拟智能转写”，系统将模拟AI转写结果 (支持手动编辑下方文本)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中：会议实时文本编辑器 (核心) -->
+        <div class="card" style="flex: 1.6;">
+            <div class="card-header">
+                <i class="fas fa-comment-dots"></i> 会议实时文本 / 可编辑转录稿
+                <i class="fas fa-pen" style="font-size: 0.8rem; margin-left: auto; opacity: 0.7;"></i>
+            </div>
+            <div class="card-body">
+                <div class="transcript-area">
+                    <textarea id="meetingTranscript" placeholder="会议转录文本将显示在这里... 也可以通过实时录音、上传模拟转写获取，并支持手动编辑。"></textarea>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <span class="mock-badge"><i class="fas fa-language"></i> 支持多语言 (识别语种取决于浏览器)</span>
+                    <span id="wordCount" class="mock-badge">字数: 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右：纪要与智能摘要 + API配置 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-clipboard-list"></i> AI 会议纪要 & 行动项
+                <i class="fas fa-robot" style="margin-left: auto;"></i>
+            </div>
+            <div class="card-body">
+                <button id="generateSummaryBtn" class="btn btn-primary" style="width: 100%; justify-content: center; margin-bottom: 1rem;">
+                    <i class="fas fa-brain"></i> 智能生成会议纪要
+                </button>
+                
+                <!-- 摘要输出区域 -->
+                <div id="summaryOutput" class="summary-box">
+                    <div class="summary-item">
+                        <div class="summary-label"><i class="fas fa-paragraph"></i> 会议摘要</div>
+                        <div class="summary-content" id="summaryText">点击「智能生成会议纪要」将基于左侧文本提炼核心内容。</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label"><i class="fas fa-tasks"></i> 行动项 / 待办</div>
+                        <div class="summary-content" id="actionItems">- 暂无，请先生成纪要</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label"><i class="fas fa-lightbulb"></i> 关键决策点</div>
+                        <div class="summary-content" id="keyPoints">- 暂无</div>
+                    </div>
+                </div>
+
+                <!-- 高级选项 (可选大模型API) -->
+                <div class="api-config">
+                    <i class="fas fa-key"></i> <span>OpenAI API Key (可选)</span>
+                    <input type="password" id="apiKeyInput" placeholder="sk-... 留空则使用内置智能摘要">
+                    <span class="mock-badge">内置引擎无需密钥即可演示</span>
+                </div>
+                <div class="mock-badge" style="margin-top: 10px; display: block;">
+                    💡 内置智能引擎会提取重点、行动决策；填入有效OpenAI密钥可启用GPT高质量摘要。
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-microphone-alt"></i> 实时录音使用 Web Speech API | 上传音频采用模拟转写（演示流程）| 多模态原型符合会议纪要全流程
+    </footer>
+</div>
+
+<script>
+    // ----------------------------- DOM 元素 -----------------------------
+    const transcriptTextarea = document.getElementById('meetingTranscript');
+    const startBtn = document.getElementById('startRecordBtn');
+    const stopBtn = document.getElementById('stopRecordBtn');
+    const clearBtn = document.getElementById('clearTranscriptBtn');
+    const generateBtn = document.getElementById('generateSummaryBtn');
+    const uploadFileInput = document.getElementById('audioUpload');
+    const mockTranscribeBtn = document.getElementById('mockTranscribeBtn');
+    const appendMockBtn = document.getElementById('appendMockBtn');
+    const recordingStatusSpan = document.getElementById('recordingStatus');
+    const wordCountSpan = document.getElementById('wordCount');
+    // 摘要元素
+    const summaryTextDiv = document.getElementById('summaryText');
+    const actionItemsDiv = document.getElementById('actionItems');
+    const keyPointsDiv = document.getElementById('keyPoints');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+
+    // ----------------------------- 语音识别全局 -----------------------------
+    let recognition = null;
+    let isRecording = false;
+    let finalTranscriptBuffer = "";   // 避免重复追加，但我们会直接操作textarea，为了防止重复追加需要跟踪最后识别内容？
+    // 由于SpeechRecognition是连续模式下每次final结果会触发，容易重复，我们使用一个简单防重复逻辑，记录最后拼接的字符串长度
+    let lastRecognizedText = ""; 
+    
+    // 初始化Web Speech API (兼容)
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognitionSupported = SpeechRecognitionAPI != null;
+    
+    if (!recognitionSupported) {
+        recordingStatusSpan.innerHTML = '<i class="fas fa-exclamation-triangle"></i> 浏览器不支持语音识别，请使用Chrome/Edge';
+        startBtn.disabled = true;
+    }
+
+    // 更新字数统计
+    function updateWordCount() {
+        const text = transcriptTextarea.value;
+        const count = text.length;
+        wordCountSpan.innerText = `字数: ${count}`;
+    }
+    transcriptTextarea.addEventListener('input', updateWordCount);
+    
+    // 清空文本
+    clearBtn.addEventListener('click', () => {
+        transcriptTextarea.value = '';
+        updateWordCount();
+        // 若在录音中，可以选择不清除识别缓冲区，但也清空内部缓冲区？不清，避免混淆，简单置空即可
+        finalTranscriptBuffer = "";
+        lastRecognizedText = "";
+    });
+
+    // 追加文本到会议区 (自动加换行)
+    function appendToTranscript(text, addNewline = true) {
+        if (!text.trim()) return;
+        let current = transcriptTextarea.value;
+        let newText = current ? (current + (addNewline ? '\n' : ' ') + text) : text;
+        transcriptTextarea.value = newText;
+        updateWordCount();
+        // 滚动到底部
+        transcriptTextarea.scrollTop = transcriptTextarea.scrollHeight;
+    }
+    
+    // 设置文本(完全替换)
+    function setTranscriptText(text) {
+        transcriptTextarea.value = text;
+        updateWordCount();
+    }
+    
+    // 新增内部函数用于实时识别的追加(避免重复句子)
+    function appendRecognitionText(newFinalText) {
+        if (!newFinalText.trim()) return;
+        let current = transcriptTextarea.value;
+        // 简单去重: 如果当前文本末尾已经包含相同文本（避免短时间内重复追加相同内容）
+        if (current.endsWith(newFinalText.trim())) return;
+        // 通常在实时场景每个语句独立，我们用换行分隔
+        let separator = current ? (current.endsWith('\n') ? '' : '\n') : '';
+        transcriptTextarea.value = current + separator + newFinalText;
+        updateWordCount();
+        transcriptTextarea.scrollTop = transcriptTextarea.scrollHeight;
+    }
+    
+    // 开始录音功能
+    function startRecording() {
+        if (!recognitionSupported) {
+            alert("浏览器不支持Web Speech API，无法实时录音。可使用上传模拟功能。");
+            return;
+        }
+        if (isRecording) return;
+        try {
+            recognition = new SpeechRecognitionAPI();
+            recognition.continuous = true;      // 连续识别
+            recognition.interimResults = false; // 只使用最终结果，避免杂乱
+            recognition.lang = 'zh-CN';          // 中文为主，但也支持部分英文
+            recognition.maxAlternatives = 1;
+            
+            recognition.onstart = () => {
+                isRecording = true;
+                recordingStatusSpan.innerHTML = '<i class="fas fa-circle" style="color:#d9534f;"></i> 🔴 录音中 · 实时识别';
+                recordingStatusSpan.classList.add('recording-active');
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+            };
+            
+            recognition.onerror = (event) => {
+                console.error("识别错误:", event.error);
+                let errorMsg = "识别出错: " + event.error;
+                if (event.error === 'not-allowed') errorMsg = "麦克风权限被拒绝";
+                recordingStatusSpan.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${errorMsg}`;
+                stopRecording();
+            };
+            
+            recognition.onend = () => {
+                if (isRecording) {
+                    // 自然结束或者手动结束
+                    stopRecording();
+                } else {
+                    // 已停止状态重置UI
+                    resetRecordUI();
+                }
+            };
+            
+            recognition.onresult = (event) => {
+                let finalTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const result = event.results[i];
+                    if (result.isFinal) {
+                        finalTranscript += result[0].transcript + ' ';
+                    }
+                }
+                if (finalTranscript.trim() !== '') {
+                    appendRecognitionText(finalTranscript.trim());
+                }
+            };
+            
+            recognition.start();
+        } catch (e) {
+            console.error(e);
+            alert("启动录音失败: "+e.message);
+        }
+    }
+    
+    function stopRecording() {
+        if (recognition && isRecording) {
+            try {
+                recognition.stop();
+            } catch(e) { console.warn(e); }
+        }
+        isRecording = false;
+        resetRecordUI();
+    }
+    
+    function resetRecordUI() {
+        isRecording = false;
+        recordingStatusSpan.innerHTML = '<i class="fas fa-circle"></i> 待命 (录音已停止)';
+        recordingStatusSpan.classList.remove('recording-active');
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        if (recognition) {
+            recognition = null;
+        }
+    }
+    
+    startBtn.addEventListener('click', startRecording);
+    stopBtn.addEventListener('click', stopRecording);
+    
+    // ---------- 音频上传模拟转写 (模拟多模态) ----------
+    let lastUploadedFileName = "";
+    // 模拟转写内容生成 (根据会议场景动态模拟)
+    function generateMockTranscript(fileName = "") {
+        const meetingScenarios = [
+            "产品迭代会议: 讨论了Q3规划，重点提升用户体验，前端重构方案通过，后端API性能优化。会议决定下周二提交原型，由张明负责协调。",
+            "市场策略讨论: 针对新品发布会，营销团队建议投入社交媒体广告，预算调整至50万，销售目标提升30%。李总指示加强内容共创。",
+            "技术周会: 后端团队修复了支付网关超时Bug，前端优化首屏加载速度。下周计划引入自动化测试框架，预计减少回归时间20%。",
+            "设计评审: 新视觉语言方向定稿，暗色模式进入开发阶段。需与品牌组确认图标库，行动项: 王雅整理设计规范上传共享。",
+            "项目管理: 项目里程碑审查，交付风险识别，需增加2名测试人员。关键决策: 启用灰度发布，行动人: 陈浩 输出风险矩阵。"
+        ];
+        let randomIndex = Math.floor(Math.random() * meetingScenarios.length);
+        let base = meetingScenarios[randomIndex];
+        if (fileName) {
+            return `[模拟转写] 基于音频文件「${fileName}」\n${base}\n会议参与者提到：需要在月底前完成所有测试，并同步文档。`;
+        } else {
+            return `[模拟生成] 会议录音转写：\n${base}\n另外补充：各方确认预算追加10%用于应急储备。`;
+        }
+    }
+    
+    // 模拟智能转写，将生成的文本【替换】或提示用户替换?为了避免覆盖已有，设计为【替换当前编辑器内容】询问？
+    mockTranscribeBtn.addEventListener('click', () => {
+        let file = uploadFileInput.files[0];
+        let fileName = file ? file.name : "uploaded_audio.wav";
+        let mockText = generateMockTranscript(fileName);
+        if (transcriptTextarea.value.trim() !== "" && !confirm("确定要用模拟转写内容替换当前会议文本吗？(否则点击取消追加至末尾)")) {
+            appendToTranscript(mockText, true);
+        } else {
+            setTranscriptText(mockText);
+        }
+        updateWordCount();
+    });
+    
+    // 追加示例文本(虚拟会议内容 便于演示纪要)
+    appendMockBtn.addEventListener('click', () => {
+        const extraText = "发言人A: 关于多模态会议纪要，我们需要集成实时语音识别。\n发言人B: 建议增加大模型总结模块，自动抽取行动项。\n产品经理: 下周演示前完成原型，前端展示音频波形图。";
+        appendToTranscript(extraText, true);
+    });
+    
+    // 可选文件上传后显示提醒
+    uploadFileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            const fileName = e.target.files[0].name;
+            recordingStatusSpan.innerHTML = `<i class="fas fa-file-audio"></i> 已选文件: ${fileName}，点击「模拟智能转写」生成转录稿`;
+        }
+    });
+    
+    // 更新字数监听
+    updateWordCount();
+    
+    // ---------- 智能会议纪要生成 (内置轻量引擎 + 可选的OpenAI GPT) ----------
+    // 内置引擎 (基于规则关键词提取摘要和行动项)
+    function builtInSummary(text) {
+        if (!text || text.trim().length < 20) {
+            return {
+                summary: "会议文本内容过短，请补充更多会议细节或通过实时录音/模拟转写产生详细记录。",
+                actions: "- 无足够内容提取行动项",
+                keyPoints: "- 无法提炼关键决策"
+            };
+        }
+        // 提取关键句子: 包含“决定、需要、必须、下一步、行动、建议、将、计划”等
+        const sentences = text.split(/[。！？\n]+/).filter(s => s.trim().length > 5);
+        let importantSentences = [];
+        let actionSentences = [];
+        let decisionSentences = [];
+        
+        const actionKeywords = /决定|必须|需要|应当|负责|行动|安排|提交|完成|协调|跟进|计划|准备|下周|月底|截止/i;
+        const decisionKeywords = /同意|通过|定稿|决策|批准|确定|达成共识|关键|方向|策略|优先级/i;
+        
+        for (let sent of sentences) {
+            if (actionKeywords.test(sent)) actionSentences.push(sent.trim());
+            if (decisionKeywords.test(sent)) decisionSentences.push(sent.trim());
+            if (sent.length > 10 && (actionKeywords.test(sent) || decisionKeywords.test(sent) || sent.includes("会议"))) {
+                importantSentences.push(sent.trim());
+            }
+        }
+        // 若没有足够重要句子，则取前2个句子
+        if (importantSentences.length === 0) importantSentences = sentences.slice(0, 2);
+        let summary = importantSentences.slice(0, 3).join("； ") || "会议讨论内容丰富，暂无明确摘要条目。";
+        
+        let actions = actionSentences.length > 0 ? actionSentences.slice(0, 4).map(s => "• " + s).join("\n") : "• 未检测到明确行动项，请人工复核文本。";
+        let keyPoints = decisionSentences.length > 0 ? decisionSentences.slice(0, 3).map(s => "✓ " + s).join("\n") : "• 关键决策点可以从原文提炼: " + (sentences[0] || "暂无");
+        
+        return { summary, actions, keyPoints };
+    }
+    
+    // 调用OpenAI API (高级)
+    async function callOpenAI(apiKey, promptText) {
+        const url = "https://api.openai.com/v1/chat/completions";
+        const systemPrompt = `你是一位专业的会议纪要助手。基于以下会议转录文本，生成三部分内容：
+1. 会议摘要 (简洁概括主要讨论内容)
+2. 行动项 (具体待办事项，负责人与步骤如果有提取，否则列举任务)
+3. 关键决策点 (重要决定)
+请以JSON格式输出：{"summary":"...", "actions":"...", "keyPoints":"..."}`;
+        
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+                model: "gpt-3.5-turbo",
+                messages: [
+                    { role: "system", content: systemPrompt },
+                    { role: "user", content: `会议文本：\n${promptText}` }
+                ],
+                temperature: 0.5
+            })
+        });
+        if (!response.ok) {
+            const err = await response.text();
+            throw new Error(`OpenAI API错误: ${response.status} ${err}`);
+        }
+        const data = await response.json();
+        const content = data.choices[0].message.content;
+        // 尝试解析JSON
+        try {
+            const parsed = JSON.parse(content);
+            return { summary: parsed.summary, actions: parsed.actions, keyPoints: parsed.keyPoints };
+        } catch(e) {
+            // 如果不是标准json，则降级展示文本
+            return { summary: content, actions: "请查看原始AI回复", keyPoints: content.substring(0,100) };
+        }
+    }
+    
+    generateBtn.addEventListener('click', async () => {
+        const meetingText = transcriptTextarea.value.trim();
+        if (!meetingText) {
+            alert("会议文本为空，请先通过录音或上传模拟转写获取内容。");
+            return;
+        }
+        // 显示加载状态
+        generateBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> 生成中...';
+        generateBtn.disabled = true;
+        
+        try {
+            const apiKey = apiKeyInput.value.trim();
+            let result;
+            if (apiKey && apiKey.startsWith("sk-")) {
+                // 使用OpenAI
+                try {
+                    result = await callOpenAI(apiKey, meetingText);
+                } catch (err) {
+                    console.warn(err);
+                    result = builtInSummary(meetingText);
+                    summaryTextDiv.innerHTML = result.summary + `<span class="mock-badge" style="display:block; margin-top:8px;">⚠️ API调用失败，使用内置引擎</span>`;
+                }
+            } else {
+                // 内置引擎
+                result = builtInSummary(meetingText);
+            }
+            summaryTextDiv.innerText = result.summary;
+            // 处理换行格式
+            actionItemsDiv.innerHTML = result.actions.replace(/\n/g, '<br>');
+            keyPointsDiv.innerHTML = result.keyPoints.replace(/\n/g, '<br>');
+        } catch (error) {
+            console.error(error);
+            summaryTextDiv.innerText = "生成纪要时出现错误，请稍后重试。";
+            actionItemsDiv.innerText = "- 错误";
+            keyPointsDiv.innerText = "- 错误";
+        } finally {
+            generateBtn.innerHTML = '<i class="fas fa-brain"></i> 智能生成会议纪要';
+            generateBtn.disabled = false;
+        }
+    });
+    
+    // 页面关闭前释放录音
+    window.addEventListener('beforeunload', () => {
+        if (recognition && isRecording) {
+            recognition.stop();
+        }
+    });
+    updateWordCount();
+</script>
+</body>
+</html>
